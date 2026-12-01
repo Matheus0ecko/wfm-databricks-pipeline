@@ -5,8 +5,14 @@ bundle:
 
 variables:
   catalog:
-    description: Catálogo do Unity Catalog onde ficam as tabelas
+    description: Catálogo do Unity Catalog (a Free Edition tem só o "workspace")
+    default: workspace
+  schema:
+    description: Schema de destino das tabelas bronze/silver/gold
     default: wfm_dev
+  source:
+    description: Pasta do Volume com os .txt brutos
+    default: /Volumes/workspace/raw/contatos/
 
 resources:
   jobs:
@@ -15,18 +21,15 @@ resources:
       schedule:
         quartz_cron_expression: "0 0/30 * * * ?"   # a cada 30 min, alinhado ao intervalo de WFM
         timezone_id: America/Sao_Paulo
-      email_notifications:
-        on_failure: []
+        pause_status: PAUSED                        # dados históricos: ativar só com fonte ao vivo
       tasks:
         - task_key: bronze_silver_gold
-          environment_key: default
-          spark_python_task:
-            python_file: ./src/pipeline.py
-            parameters: ["--catalog", "${var.catalog}", "--source", "/Volumes/${var.catalog}/raw/contatos/"]
-      environments:
-        - environment_key: default
-          spec:
-            client: "1"
+          notebook_task:
+            notebook_path: ./src/job_entry.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              source: ${var.source}
 
 targets:
   dev:
@@ -35,4 +38,4 @@ targets:
   prod:
     mode: production
     variables:
-      catalog: wfm_prod
+      schema: wfm

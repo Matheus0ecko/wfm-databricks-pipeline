@@ -29,9 +29,10 @@ O job **falha de propósito** se houver espera negativa, atendimento sem agente 
 ## Estrutura
 
 ```
-databricks.yml              # bundle: job agendado a cada 30 min, alvos dev e prod
+databricks.yml              # bundle: job (agenda de 30 min pausada), alvos dev e prod
 src/transforms.py           # regras de negócio (funções puras, testáveis)
 src/pipeline.py             # job no Databricks: grava as tabelas Delta
+src/job_entry.py            # notebook de entrada do job (lê os parâmetros e chama pipeline.py)
 run_local.py                # mesmo pipeline com Spark local, exporta CSV
 scripts/baixar_dados.py     # baixa e descompacta os 12 meses
 tests/test_transforms.py    # testes com linhas no formato real do arquivo
@@ -57,4 +58,23 @@ databricks bundle deploy -t dev
 databricks bundle run wfm_pipeline -t dev
 ```
 
-Antes de rodar, suba os `.txt` para o Volume `/Volumes/<catalog>/raw/contatos/`. No GitHub, configure os secrets `DATABRICKS_HOST` e `DATABRICKS_TOKEN`. A partir daí, cada merge na `main` roda os testes e publica em `prod`.
+Antes de rodar, suba os `.txt` para o Volume `/Volumes/workspace/raw/contatos/`.
+
+No GitHub, configure:
+- os secrets `DATABRICKS_HOST` e `DATABRICKS_TOKEN`;
+- a variável `DATABRICKS_DEPLOY=true`.
+
+A partir daí, cada merge na `main` roda os testes e publica em `prod`.
+
+**Rodando de verdade** na Databricks Free Edition (serverless), com resultado idêntico ao do Spark local:
+
+| Tabela (`workspace.wfm_dev`) | Linhas |
+|---|---|
+| `chamadas_bronze` | 444.448 |
+| `chamadas_silver` | 417.149 |
+| `demanda_intervalo_gold` | 9.923 (417.149 oferecidas, 64.006 abandonos) |
+
+**Lições de implantação:**
+- Na Free Edition, o ambiente serverless `client: "1"` não é aceito; a chave atual é `environment_version`.
+- `spark_python_task` não conseguiu ler os arquivos do Workspace, mas `notebook_task` consegue. Por isso o job entra por um notebook de 10 linhas e toda a lógica continua em `.py` testável.
+- Logo após o deploy, a leitura de arquivos recém-enviados falhou de forma intermitente (`Errno 5`); rodar o job alguns minutos depois resolveu.

@@ -15,14 +15,15 @@ def check(report: dict) -> None:
         raise RuntimeError(f"Falha de qualidade de dados: {report}")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--catalog", required=True)
+    p.add_argument("--schema", default="wfm")
     p.add_argument("--source", required=True, help="pasta com os .txt brutos no Volume")
-    args = p.parse_args()
+    args = p.parse_args(argv)
 
     spark = SparkSession.builder.getOrCreate()
-    schema = f"{args.catalog}.wfm"
+    schema = f"{args.catalog}.{args.schema}"
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema}")
 
     bronze = parse_raw(spark.read.csv(args.source, sep="\t", header=False, schema=RAW_SCHEMA))
