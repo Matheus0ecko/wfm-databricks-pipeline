@@ -37,5 +37,7 @@ targets:
     default: true
   prod:
     mode: production
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/prod
     variables:
       schema: wfm
