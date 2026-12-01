@@ -1,6 +1,6 @@
 # WFM: pipeline de dados de call center em Databricks (PySpark + Asset Bundles + CI)
 
-Pipeline **bronze → silver → gold** sobre **444 mil ligações reais** de um call center bancário ao longo de um ano inteiro. Ele gera a tabela de **demanda e desempenho por intervalo de 30 min**, que alimenta os projetos de [forecast](../wfm-forecast-erlang-c), [simulação](../wfm-simulacao-filas) e [monitor intraday](../wfm-monitor-intraday-slack).
+Pipeline **bronze → silver → gold** sobre **444 mil ligações reais** de um call center bancário ao longo de um ano inteiro. Ele gera a tabela de **demanda e desempenho por intervalo de 30 min**, que alimenta os projetos de [forecast](https://github.com/Matheus0ecko/wfm-forecast-erlang-c), [simulação](https://github.com/Matheus0ecko/wfm-simulacao-filas) e [monitor intraday](https://github.com/Matheus0ecko/wfm-monitor-intraday-slack).
 
 ## Dados
 
